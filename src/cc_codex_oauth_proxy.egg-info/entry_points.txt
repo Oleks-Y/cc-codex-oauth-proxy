@@ -1,0 +1,2 @@
+[console_scripts]
+cc-codex-oauth-proxy = cc_codex_oauth_proxy.__main__:main
