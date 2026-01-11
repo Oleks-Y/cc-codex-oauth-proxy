@@ -30,6 +30,10 @@ def translate_responses_to_anthropic(
     content: list[AnthropicContentBlock] = []
     function_calls: list[dict[str, object]] = []
 
+    reasoning_summary = _extract_reasoning_summary(responses_response)
+    if reasoning_summary:
+        content.append({"type": "thinking", "thinking": reasoning_summary})
+
     for output_block in responses_response.output:
         if output_block.type == "text":
             content.append({"type": "text", "text": output_block.text})
@@ -103,3 +107,22 @@ def _convert_id_to_anthropic(responses_id: str) -> str:
     if responses_id.startswith("call_"):
         return "toolu_" + responses_id[5:]
     return responses_id
+
+
+def _extract_reasoning_summary(responses_response: ResponsesResponse) -> str | None:
+    reasoning = responses_response.reasoning
+    if reasoning is None:
+        extra = getattr(responses_response, "model_extra", None) or {}
+        reasoning = extra.get("reasoning")
+    if not isinstance(reasoning, dict):
+        return None
+    summary = reasoning.get("summary")
+    if isinstance(summary, str):
+        summary = summary.strip()
+        return summary or None
+    if isinstance(summary, dict):
+        text = summary.get("text")
+        if isinstance(text, str):
+            text = text.strip()
+            return text or None
+    return None

@@ -17,6 +17,11 @@ dependencies = [
   "uvicorn>=0.30.0",
 ]
 
+[project.optional-dependencies]
+dev = [
+  "pytest>=8.0.0",
+]
+
 [project.scripts]
 cc-codex-oauth-proxy = "cc_codex_oauth_proxy.__main__:main"
 

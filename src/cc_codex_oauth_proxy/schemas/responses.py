@@ -108,6 +108,7 @@ class ResponsesResponse(BaseModel):
     output: list[ResponsesOutputBlock]
     usage: ResponsesUsage
     finish_reason: Literal["stop", "length", "tool_calls", "content_filter"] | None = None
+    reasoning: dict[str, Any] | None = None
 
 
 class ResponsesCreatedEvent(BaseModel):

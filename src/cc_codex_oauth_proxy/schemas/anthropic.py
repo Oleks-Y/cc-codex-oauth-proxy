@@ -52,12 +52,28 @@ class AnthropicToolResultBlock(BaseModel):
     is_error: bool | None = None
 
 
+class AnthropicThinkingBlock(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    type: Literal["thinking"]
+    thinking: str | None = None
+
+
+class AnthropicRedactedThinkingBlock(BaseModel):
+    model_config = ConfigDict(extra="allow")
+
+    type: Literal["redacted_thinking"]
+    data: str | None = None
+
+
 AnthropicContentBlock = Annotated[
     Union[
         AnthropicTextBlock,
         AnthropicImageBlock,
         AnthropicToolUseBlock,
         AnthropicToolResultBlock,
+        AnthropicThinkingBlock,
+        AnthropicRedactedThinkingBlock,
     ],
     Field(discriminator="type"),
 ]
