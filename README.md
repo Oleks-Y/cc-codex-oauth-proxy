@@ -2,6 +2,10 @@
 
 A high-performance proxy server that allows Claude Code to use ChatGPT backend API via Codex OAuth credentials.
 
+## Experimental Notice
+
+This project is an experiment and is provided as-is with no guarantees. Upstream APIs may change at any time and break compatibility.
+
 ## Features
 
 - 🚀 **FastAPI runtime** - Async Python server with clear request routing
@@ -54,6 +58,35 @@ export ANTHROPIC_API_KEY=dummy
 
 ```bash
 claude "Say hello"
+```
+
+## Run Instructions
+
+### Local Run (recommended)
+
+```bash
+# Start the proxy
+LOG_LEVEL=info uv run cc-codex-oauth-proxy
+```
+
+In another terminal:
+
+```bash
+# Point Claude Code at the proxy
+export ANTHROPIC_BASE_URL=http://localhost:8082
+export ANTHROPIC_API_KEY=dummy
+
+# Verify tool usage via a file read
+claude -p "Read pyproject.toml"
+```
+
+### Custom Run
+
+```bash
+uv run cc-codex-oauth-proxy \
+  --host 127.0.0.1 \
+  --port 8082 \
+  --model-mapping claude-sonnet-4-5-20250929=gpt-5.2-codex
 ```
 
 ## Configuration
@@ -110,6 +143,7 @@ Claude Code → Proxy (localhost:8082) → ChatGPT Backend
 ### API Format
 
 **Anthropic → Codex Responses:**
+
 ```typescript
 // Input (Anthropic)
 {
@@ -141,7 +175,7 @@ response.completed         →  message_stop
 
 ### Wide Events Pattern
 
-This proxy implements the **wide events** pattern (inspired by [loggingsucks.com](https://loggingsucks.com/)) for superior observability:
+This proxy implements the **wide events** pattern for superior observability:
 
 - **One comprehensive event per request** - not scattered log lines
 - **High cardinality, high dimensionality** - 50+ attributes capturing complete context
@@ -149,6 +183,7 @@ This proxy implements the **wide events** pattern (inspired by [loggingsucks.com
 - **Queryable structure** - enables sophisticated filtering and analytics
 
 Example wide event attributes:
+
 ```
 request_id, request_timestamp, anthropic_model, anthropic_message_count,
 translation_source_model, translation_target_model, codex_model,
@@ -158,6 +193,7 @@ total_duration_ms, success, error_type
 ```
 
 Query examples in Jaeger:
+
 - "All requests with function calls": `codex_function_calls != "[]"`
 - "Slow requests (>1s)": `total_duration_ms > 1000`
 - "Model mapping failures": `translation_model_mapped = false`
@@ -186,6 +222,7 @@ open http://localhost:16686
 ```
 
 **Trace Structure:**
+
 - One span per request: `handle_messages_request`
 - All metadata accumulated as span attributes
 - Function calls and tools stored as JSON arrays
