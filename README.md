@@ -116,61 +116,6 @@ Claude Code → Proxy (localhost:8082) → ChatGPT Backend
          [Uses Codex OAuth token]
 ```
 
-### Key Components
-
-- **src/cc_codex_oauth_proxy/app.py** - FastAPI server entrypoint
-- **src/cc_codex_oauth_proxy/cli.py** - CLI argument parser
-- **src/cc_codex_oauth_proxy/auth/** - OAuth token management
-- **src/cc_codex_oauth_proxy/translation/** - API format translation
-- **src/cc_codex_oauth_proxy/schemas/** - Pydantic validation schemas
-- **src/cc_codex_oauth_proxy/proxy/** - Backend client & streaming
-- **src/cc_codex_oauth_proxy/observability/** - Logging & tracing
-
-## API Translation
-
-### Request Flow
-
-1. Claude Code sends Anthropic Messages API request
-2. Proxy validates with Pydantic
-3. Flattens conversation and translates to OpenAI Responses API format (via LiteLLM adapter)
-   - System + messages → single `instructions` field
-   - Maps Claude models to GPT Codex models
-4. Fetches valid OAuth token (auto-refresh if expired)
-5. Sends to ChatGPT backend: `POST /codex/responses`
-6. Translates response back to Anthropic format
-7. Returns to Claude Code
-
-### API Format
-
-**Anthropic → Codex Responses:**
-
-```typescript
-// Input (Anthropic)
-{
-  "model": "claude-sonnet-4-5-20250929",
-  "system": "You are helpful",
-  "messages": [{"role": "user", "content": "Hello"}]
-}
-
-// Output (Codex Responses)
-{
-  "model": "gpt-5.2-codex",
-  "instructions": "System: You are helpful\n\nUser: Hello"
-}
-```
-
-### Streaming (Phase 2 - Not Yet Implemented)
-
-Proxy will handle real-time SSE streaming:
-
-```
-Responses API Events       →  Anthropic Events
------------------------       -----------------
-response.created           →  message_start
-response.output_text.delta →  content_block_delta
-response.completed         →  message_stop
-```
-
 ## Observability
 
 ### Wide Events Pattern
@@ -197,13 +142,6 @@ Query examples in Jaeger:
 - "All requests with function calls": `codex_function_calls != "[]"`
 - "Slow requests (>1s)": `total_duration_ms > 1000`
 - "Model mapping failures": `translation_model_mapped = false`
-
-### Structured Logging (Structlog)
-
-```bash
-# Filter by level
-LOG_LEVEL=debug uv run cc-codex-oauth-proxy
-```
 
 ### Distributed Tracing (OpenTelemetry)
 
